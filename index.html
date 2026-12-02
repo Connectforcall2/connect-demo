@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101b35">
+<title>Connect — Calling v0.2</title>
+<style>
+:root{color-scheme:light;--navy:#101b35;--navy2:#1b2b50;--blue:#4268d5;--bg:#f3f5fa;--surface:#fff;--ink:#17223b;--muted:#7d879b;--line:#e6eaf2;--green:#19a56b;--soft:#f3f5fa;--notice:#fff8e8;--notice-line:#f3dfae;--notice-ink:#79591a;--shadow:#17223b0a}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#080a10;--surface:#10131c;--ink:#edf1ff;--muted:#9ba5ba;--line:#303544;--soft:#191e2b;--notice:#1b1408;--notice-line:#554321;--notice-ink:#e7c77d;--shadow:#00000035}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:var(--ink);min-height:100vh;transition:background .2s,color .2s}
+.app{max-width:480px;min-height:100vh;margin:auto;background:var(--surface);display:flex;flex-direction:column;transition:background .2s}
+header{background:linear-gradient(145deg,var(--navy),var(--navy2));color:white;padding:24px 22px 28px;border-radius:0 0 26px 26px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}.brand{font-size:25px;font-weight:800;letter-spacing:.3px}.brand span{color:#8faaff}
+.header-actions{display:flex;align-items:center;gap:8px}.pill{font-size:10px;padding:7px 9px;border:1px solid #ffffff40;border-radius:20px;color:#dce5ff;white-space:nowrap}
+.theme-btn{border:1px solid #ffffff55;background:#ffffff12;color:#fff;border-radius:50px;padding:8px 10px;font-size:12px;cursor:pointer}
+header p{color:#c4cde0;font-size:14px;margin:8px 0 0}
+main{padding:22px;flex:1}.section-label{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin:4px 0 13px}
+.dial-card{border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 8px 24px var(--shadow)}
+.field-title{font-size:17px;font-weight:700}.number-row{display:flex;gap:9px;margin-top:12px}
+.country{background:var(--soft);border:1px solid var(--line);border-radius:13px;padding:0 12px;font-weight:700;display:flex;align-items:center;white-space:nowrap}
+input{width:100%;min-width:0;border:1px solid var(--line);border-radius:13px;padding:15px 13px;font-size:17px;outline:none;color:var(--ink);background:var(--surface)}
+input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #4268d51a}
+.hint{font-size:12px;color:var(--muted);line-height:1.5;margin:10px 2px 17px}
+.call-btn,.end-btn{width:100%;border:0;border-radius:15px;background:var(--green);color:#fff;font-size:16px;font-weight:700;padding:16px;cursor:pointer}
+.call-btn:disabled{opacity:.55;cursor:not-allowed}
+.notice{display:none;margin-top:14px;background:var(--notice);border:1px solid var(--notice-line);color:var(--notice-ink);padding:12px;border-radius:12px;font-size:13px;line-height:1.45}.notice.show{display:block}
+.call-panel{display:none;margin-top:14px;border:1px solid var(--line);border-radius:16px;padding:16px;text-align:center;background:var(--soft)}
+.call-panel.show{display:block}.call-status{font-size:17px;font-weight:800;margin:5px 0}.call-sub{font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:14px}
+.end-btn{background:#d94a52;padding:12px}.recent{margin-top:28px}
+.empty{border:1px dashed var(--line);border-radius:16px;padding:20px;text-align:center;color:var(--muted);font-size:13px;line-height:1.6}
+.call-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 2px;border-bottom:1px solid var(--line);font-size:14px}
+.call-item small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.call-tag{font-size:11px;color:var(--muted);white-space:nowrap}
+footer{padding:14px 22px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:11px;line-height:1.5}
+@media(min-width:500px){body{padding:18px 0}.app{min-height:calc(100vh - 36px);border-radius:28px;overflow:hidden;box-shadow:0 16px 55px var(--shadow)}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="top">
+    <div class="brand">Connect<span>.</span></div>
+    <div class="header-actions">
+      <div class="pill">CALLING DEMO · 0.2</div>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch theme">☾ Dark</button>
+    </div>
+  </div>
+  <p>Simple calling, made easier.</p>
+</header>
+<main>
+  <div class="section-label">Make a call</div>
+  <section class="dial-card">
+    <div class="field-title">Enter phone number</div>
+    <div class="number-row">
+      <div class="country">🇵🇰 +92</div>
+      <input id="number" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="3XX XXXXXXX" maxlength="15" aria-label="Pakistani mobile number">
+    </div>
+    <div class="hint">Enter a Pakistani mobile number without the first 0. Example: 3001234567</div>
+    <button class="call-btn" id="callBtn" type="button">☎ &nbsp; Start demo call</button>
+    <div class="notice" id="notice" role="status"></div>
+    <div class="call-panel" id="callPanel" aria-live="polite">
+      <div style="font-size:27px">☎</div>
+      <div class="call-status" id="callStatus">Connecting…</div>
+      <div class="call-sub" id="callSub">Demo simulation only. No phone call is being placed.</div>
+      <button class="end-btn" id="endBtn" type="button">End demo call</button>
+    </div>
+  </section>
+  <section class="recent">
+    <div class="section-label">Recent calls</div>
+    <div id="recentList" class="empty">☎<br><strong>No calls yet</strong><br>Your demo call history will appear here.</div>
+  </section>
+</main>
+<footer>Connect v0.2 is a demo only. It does not place real calls or contact phone numbers. Real calling needs an authorized calling provider.</footer>
+</div>
+<script>
+const root=document.documentElement;
+const themeBtn=document.getElementById('themeBtn');
+const input=document.getElementById('number');
+const notice=document.getElementById('notice');
+const callBtn=document.getElementById('callBtn');
+const panel=document.getElementById('callPanel');
+const statusEl=document.getElementById('callStatus');
+const subEl=document.getElementById('callSub');
+const recentList=document.getElementById('recentList');
+const endBtn=document.getElementById('endBtn');
+let timers=[];
+let activeNumber='';
+let startedAt=0;
+
+function setTheme(theme){
+  root.dataset.theme=theme;
+  localStorage.setItem('connect-theme',theme);
+  themeBtn.textContent=theme==='dark'?'☀ Light':'☾ Dark';
+}
+setTheme(localStorage.getItem('connect-theme')||'light');
+themeBtn.addEventListener('click',()=>setTheme(root.dataset.theme==='dark'?'light':'dark'));
+
+function getCalls(){try{return JSON.parse(localStorage.getItem('connect-demo-calls')||'[]')}catch(e){return []}}
+function saveCall(number,result){
+  const calls=getCalls();
+  calls.unshift({number,result,when:new Date().toLocaleString()});
+  localStorage.setItem('connect-demo-calls',JSON.stringify(calls.slice(0,8)));
+  renderCalls();
+}
+function renderCalls(){
+  const calls=getCalls();
+  if(!calls.length){recentList.className='empty';recentList.innerHTML='☎<br><strong>No calls yet</strong><br>Your demo call history will appear here.';return;}
+  recentList.className='';
+  recentList.innerHTML=calls.map(c=>`<div class="call-item"><div><strong>+92 ${c.number}</strong><small>${c.when}</small></div><span class="call-tag">${c.result}</span></div>`).join('');
+}
+function clearTimers(){timers.forEach(clearTimeout);timers=[]}
+function finishCall(result){
+  clearTimers();
+  panel.classList.remove('show');
+  callBtn.disabled=false;
+  callBtn.textContent='☎  Start demo call';
+  if(activeNumber)saveCall(activeNumber,result);
+  activeNumber='';
+}
+callBtn.addEventListener('click',()=>{
+  const n=input.value.replace(/\D/g,'');
+  if(!/^3\d{9}$/.test(n)){
+    notice.textContent='Please enter a valid Pakistani mobile number: 10 digits starting with 3.';
+    notice.classList.add('show');input.focus();return;
+  }
+  notice.classList.remove('show');
+  activeNumber=n;startedAt=Date.now();
+  callBtn.disabled=true;callBtn.textContent='Demo call in progress…';
+  panel.classList.add('show');
+  statusEl.textContent='Connecting…';
+  subEl.textContent='Demo simulation only. No phone call is being placed.';
+  timers.push(setTimeout(()=>{statusEl.textContent='Ringing…';},1400));
+  timers.push(setTimeout(()=>{statusEl.textContent='Connected (demo)';subEl.textContent='This is a simulated call screen. No audio or real connection is active.';},3200));
+});
+endBtn.addEventListener('click',()=>finishCall('Ended · demo'));
+input.addEventListener('input',()=>notice.classList.remove('show'));
+renderCalls();
+</script>
+</body>
+</html>
